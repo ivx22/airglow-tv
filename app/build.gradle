@@ -1,0 +1,62 @@
+plugins { id 'com.android.application' }
+
+def signingFile = new File("${System.getProperty('user.home')}/.android/hush-release.properties")
+def signing = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'tv.airglow'
+    compileSdk 35
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile file(signing['storeFile'])
+                storePassword signing['storePassword']
+                keyAlias signing['keyAlias']
+                keyPassword signing['keyPassword']
+            }
+        }
+    }
+    defaultConfig {
+        applicationId 'tv.airglow'
+        minSdk 33
+        targetSdk 33
+        versionCode 2
+        versionName '1.1'
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    sourceSets.main {
+        java.srcDirs += '../vendor/java'
+        resources.srcDirs += '../vendor/resources'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+
+dependencies {
+    compileOnly 'org.projectlombok:lombok:1.18.38'
+    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
+    implementation 'com.googlecode.plist:dd-plist:1.30'
+    implementation 'net.i2p.crypto:eddsa:0.3.0'
+    implementation 'androidx.media3:media3-exoplayer:1.8.0'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.8.0'
+    implementation 'org.whispersystems:curve25519-java:0.5.0'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// Prints what the desktop test sender needs on its classpath.
+tasks.register('senderClasspath') {
+    dependsOn 'compileDebugUnitTestJavaWithJavac', 'processDebugUnitTestJavaRes', 'processDebugJavaRes'
+    doLast { println files(android.unitTestVariants.find { it.name == 'debugUnitTest' }.runtimeConfiguration).asPath }
+}

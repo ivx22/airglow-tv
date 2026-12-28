@@ -1,0 +1,5 @@
+-keep class org.whispersystems.curve25519.** { *; }
+-keep class net.i2p.crypto.eddsa.** { *; }
+-dontwarn org.slf4j.impl.**
+-dontwarn sun.security.x509.X509Key
+-dontwarn javax.annotation.**
