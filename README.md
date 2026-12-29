@@ -11,20 +11,61 @@ Simple AirPlay receiver for Android TV / Google TV. Runs in the background, so t
 
 ## Install
 
-Android 13 or newer. Needs JDK 17 and Android SDK 35 to build.
+You install one app on the TV. AirPlay is built into iPhones, iPads and Macs, so there is nothing to install on them.
 
-```sh
-./gradlew assembleRelease
-adb install -r app/build/outputs/apk/release/app-release.apk
-adb shell appops set tv.airglow SYSTEM_ALERT_WINDOW allow   # lets it open by itself
-adb shell am start -n tv.airglow/.MainActivity
-```
+### 1. On the TV
+
+Needs Android 13 or newer, and a computer with [adb](https://developer.android.com/tools/releases/platform-tools) on the same Wi-Fi.
+
+1. Turn on developer options: Settings › System › About, then press OK on **Android TV OS build** seven times.
+2. Go to Settings › System › Developer options › **Wireless debugging**, turn it on and choose **Pair device with pairing code**.
+3. On the computer, pair with the address and code shown there, then connect with the address on the main Wireless debugging screen (the two ports are different):
+
+   ```sh
+   adb pair <tv-ip:pairing-port>
+   adb connect <tv-ip:port>
+   ```
+
+4. Download [airglow.apk](https://github.com/ivx22/airglow-tv/releases/latest/download/airglow.apk), install it, let it open by itself when a phone connects, and start it:
+
+   ```sh
+   adb install -r airglow.apk
+   adb shell appops set tv.airglow SYSTEM_ALERT_WINDOW allow
+   adb shell am start -n tv.airglow/.MainActivity
+   ```
+
+The TV shows **Ready** and its name. You can leave the app; it keeps working in the background and is meant to start again with the TV. To rename it, choose **Change TV name**. You can turn Wireless debugging off again afterwards.
+
+### 2. On an iPhone or iPad
+
+On the same Wi-Fi:
+
+- **Whole screen:** open Control Centre, tap **Screen Mirroring** and choose the TV. To stop, open it again and tap **Stop Mirroring**.
+- **A video or music:** tap the AirPlay button in the app and choose the TV.
+
+### 3. On a Mac
+
+Open Control Centre in the menu bar, click **Screen Mirroring** and choose the TV. (Written for iPhones first; Macs haven't been tested.)
+
+### Android phones
+
+Android has no AirPlay, so Airglow isn't for them. Use Cast instead, which Google TV already has.
+
+### If it doesn't work
+
+- **The TV isn't in the list:** check both are on the same Wi-Fi (not a guest network, and no VPN on the phone), then open Airglow on the TV and see what it says.
+- **It's listed, but nothing opens on the TV:** run the `appops` command above, or choose **Allow Airglow to open by itself** in the app.
+- **An app goes blank while mirroring:** turn off **Videos from apps** in Airglow.
+- **Black picture in Netflix, Prime Video or similar:** they block it. Use their TV apps.
+
+### Build it yourself
+
+JDK 17 and Android SDK 35: `./gradlew assembleRelease`
 
 ## Limits
 
 - Protected video (Netflix, Prime Video, Apple TV+) can't be mirrored or handed over
 - No PIN: any phone on the home network can connect
-- If an app goes blank while mirroring, turn off "Videos from apps"
 
 ## Testing
 
